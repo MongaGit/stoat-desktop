@@ -89,7 +89,8 @@ function carregarWin32(): Win32 | null {
         try {
           const nome = new Uint16Array(1024);
           const tamanho = [nome.length];
-          if (!QueryFullProcessImageNameW(h, 0, nome, tamanho)) return undefined;
+          if (!QueryFullProcessImageNameW(h, 0, nome, tamanho))
+            return undefined;
           return String.fromCharCode(...nome.subarray(0, tamanho[0]));
         } finally {
           CloseHandle(h);

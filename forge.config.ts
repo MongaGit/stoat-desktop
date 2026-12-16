@@ -87,37 +87,37 @@ if (process.env.ENABLE_FLATPAK) {
           {
             name: "zypak",
             sources: [
-            {
-              type: "git",
-              url: "https://github.com/refi64/zypak",
-              tag: "v2025.09",
-            },
-          ],
-        },
-      ],
-      finishArgs: [
-        // default arguments found by running
-        // DEBUG=electron-installer-flatpak* pnpm make
-        "--socket=fallback-x11",
-        "--socket=wayland",
-        "--share=ipc",
-        "--share=network",
-        "--device=dri",
-        "--device=all",
-        "--socket=pulseaudio",
-        "--filesystem=xdg-run/pipewire-0",
-        "--filesystem=xdg-videos:ro",
-        "--filesystem=xdg-pictures:ro",
-        "--filesystem=xdg-download",
-        "--filesystem=xdg-run/speech-dispatcher",
-        "--talk-name=org.freedesktop.ScreenSaver",
-        "--talk-name=org.freedesktop.Notifications",
-        "--talk-name=org.kde.StatusNotifierWatcher",
-        "--talk-name=com.canonical.AppMenu.Registrar",
-        "--talk-name=com.canonical.indicator.application",
-        "--talk-name=com.canonical.Unity",
-        "--env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons",
-      ],
+              {
+                type: "git",
+                url: "https://github.com/refi64/zypak",
+                tag: "v2025.09",
+              },
+            ],
+          },
+        ],
+        finishArgs: [
+          // default arguments found by running
+          // DEBUG=electron-installer-flatpak* pnpm make
+          "--socket=fallback-x11",
+          "--socket=wayland",
+          "--share=ipc",
+          "--share=network",
+          "--device=dri",
+          "--device=all",
+          "--socket=pulseaudio",
+          "--filesystem=xdg-run/pipewire-0",
+          "--filesystem=xdg-videos:ro",
+          "--filesystem=xdg-pictures:ro",
+          "--filesystem=xdg-download",
+          "--filesystem=xdg-run/speech-dispatcher",
+          "--talk-name=org.freedesktop.ScreenSaver",
+          "--talk-name=org.freedesktop.Notifications",
+          "--talk-name=org.kde.StatusNotifierWatcher",
+          "--talk-name=com.canonical.AppMenu.Registrar",
+          "--talk-name=com.canonical.indicator.application",
+          "--talk-name=com.canonical.Unity",
+          "--env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons",
+        ],
         files: [],
       } as MakerFlatpakOptionsConfig,
     }),
@@ -127,6 +127,9 @@ if (process.env.ENABLE_FLATPAK) {
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    ...(process.env.ELECTRON_ZIP_DIR
+      ? { electronZipDir: process.env.ELECTRON_ZIP_DIR }
+      : {}),
     name: STRINGS.name,
     executableName: STRINGS.execName,
     // open stoat:// links (on mac)
@@ -140,11 +143,39 @@ const config: ForgeConfig = {
     //   ...globSync(ASSET_DIR + "/**/*"),
     // ],
   },
-  rebuildConfig: {},
+  rebuildConfig: {
+    // N-API prebuilds work on any Electron, and building it needs X11/MSVC toolchains
+    ignoreModules: ["uiohook-napi"],
+  },
   makers,
   hooks: {
-    // Copy the node-pipewire dist to the app on linux
     packageAfterCopy: async (_config, buildPath, _version, platform, arch) => {
+      // uiohook-napi (global voice keys) on every platform, with only the
+      // prebuilt binary for this target
+      const uiohook = path.join(buildPath, "node_modules/uiohook-napi");
+      for (const file of ["dist", "package.json", "LICENSE"]) {
+        fs.cpSync(
+          path.join("node_modules/uiohook-napi", file),
+          path.join(uiohook, file),
+          { recursive: true },
+        );
+      }
+      const arches = arch === "universal" ? ["x64", "arm64"] : [arch];
+      for (const a of arches) {
+        const prebuild = `node_modules/uiohook-napi/prebuilds/${platform}-${a}`;
+        // no build for this target, the app falls back to globalShortcut
+        if (!fs.existsSync(prebuild)) continue;
+        fs.cpSync(prebuild, path.join(uiohook, `prebuilds/${platform}-${a}`), {
+          recursive: true,
+        });
+      }
+      // it loads the prebuild through node-gyp-build
+      fs.cpSync(
+        "node_modules/node-gyp-build",
+        path.join(buildPath, "node_modules/node-gyp-build"),
+        { recursive: true },
+      );
+
       // koffi: le a user32 para achar o processo da janela compartilhada e
       // capturar so o som dele (src/native/audioDoCompartilhamento.ts). Fica
       // fora do bundle do Vite; copia-se so o binario da plataforma alvo (o
@@ -159,6 +190,8 @@ const config: ForgeConfig = {
           path.join(koffi, `build/koffi/win32_${arch}/koffi.node`),
         );
       }
+
+      // Copy the node-pipewire dist to the app on linux
       if (platform === "linux") {
         // Copy only the files we need to run the code, which is dist, LICENSE, and package.json
         fs.cpSync(
@@ -235,7 +268,15 @@ const config: ForgeConfig = {
         process.execPath,
         // `--publish never`: com `publish` no electron-builder.yml ele tentaria
         // subir para o GitHub sozinho. Quem publica e o script de release.
-        [cli, "--prepackaged", empacotado, "--win", "nsis", "--publish", "never"],
+        [
+          cli,
+          "--prepackaged",
+          empacotado,
+          "--win",
+          "nsis",
+          "--publish",
+          "never",
+        ],
         { stdio: "inherit" },
       );
 

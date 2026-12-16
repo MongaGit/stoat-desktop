@@ -12,7 +12,7 @@ import {
 import { mainWindow, quitApp } from "./window";
 
 // internal tray state
-let tray: Tray = null;
+let tray: Tray | undefined;
 
 // Create and resize tray icon for macOS
 function createTrayIcon() {

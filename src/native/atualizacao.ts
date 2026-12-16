@@ -33,8 +33,8 @@ import {
   ipcMain,
   powerMonitor,
 } from "electron";
-import { appendFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 
 import { autoUpdater } from "electron-updater";
@@ -70,7 +70,7 @@ const arquivoDeLog = () =>
 
 function registrar(nivel: string, ...partes: unknown[]) {
   const linha = `${new Date().toISOString()} ${nivel} ${partes
-    .map((p) => (p instanceof Error ? p.stack ?? p.message : String(p)))
+    .map((p) => (p instanceof Error ? (p.stack ?? p.message) : String(p)))
     .join(" ")}\n`;
   if (nivel === "ERRO") console.error(linha.trim());
   mkdir(path.dirname(arquivoDeLog()), { recursive: true })

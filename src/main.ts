@@ -4,10 +4,11 @@ import path from "node:path";
 import { BrowserWindow, app, ipcMain, shell } from "electron";
 import started from "electron-squirrel-startup";
 
+import { encerrarAnotacao, registrarAnotacao } from "./native/anotacao";
 import { initAtualizacao } from "./native/atualizacao";
 import { initAutoLaunch } from "./native/autoLaunch";
+import { initBadges } from "./native/badges";
 import { config } from "./native/config";
-import { encerrarAnotacao, registrarAnotacao } from "./native/anotacao";
 import {
   findDeepLink,
   initDeepLinks,
@@ -17,6 +18,7 @@ import {
 import { initDiscordRpc } from "./native/discordRpc";
 import { initTray } from "./native/tray";
 import { destroyVirtualMic, initVirtualMic } from "./native/virtualMic";
+import { destroyVoiceKeys } from "./native/voiceKeys";
 import { BUILD_URL, createMainWindow, mainWindow } from "./native/window";
 
 // In Flatpak, we have to update the temp dir to a shared directory across host and sandbox;
@@ -111,6 +113,7 @@ if (acquiredLock) {
     registrarAnotacao();
     initAutoLaunch();
     initAtualizacao();
+    initBadges();
 
     // follow the link the app was started with; after the tray exists, as
     // showing the window updates the tray menu
@@ -218,7 +221,12 @@ if (acquiredLock) {
   app.on("will-quit", (e) => {
     if (readyToQuit) return;
     e.preventDefault();
-    destroyVirtualMic().finally(() => {
+    // a stuck cleanup shouldn't stop the app quitting
+    const giveUp = new Promise((resolve) => setTimeout(resolve, 3000).unref());
+    Promise.race([
+      Promise.allSettled([destroyVirtualMic(), destroyVoiceKeys()]),
+      giveUp,
+    ]).finally(() => {
       readyToQuit = true;
       app.quit();
     });

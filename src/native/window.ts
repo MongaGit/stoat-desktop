@@ -222,14 +222,16 @@ export function createMainWindow() {
         .then((sources) => {
           // Shortcut for linux wayland.
           if (sources.length == 1) {
-            request.audioRequested
-              ? callback({
-                  video: sources[0],
-                  audio: "loopback",
-                })
-              : callback({
-                  video: sources[0],
-                });
+            if (request.audioRequested) {
+              callback({
+                video: sources[0],
+                audio: "loopback",
+              });
+            } else {
+              callback({
+                video: sources[0],
+              });
+            }
             return;
           }
           ipcMain.once(
@@ -241,17 +243,19 @@ export function createMainWindow() {
                 // De onde vem o som: so o programa da janela, ou o sistema
                 // sem o Stoat. Com `loopback` puro quem assistia ouvia a
                 // propria voz de volta (ver audioDoCompartilhamento.ts).
-                audio
-                  ? callback({
-                      video: sources[idx],
-                      audio: audioDoCompartilhamento(
-                        sources[idx].id,
-                        app.getAppMetrics().map((p) => p.pid),
-                      ),
-                    })
-                  : callback({
-                      video: sources[idx],
-                    });
+                if (audio) {
+                  callback({
+                    video: sources[idx],
+                    audio: audioDoCompartilhamento(
+                      sources[idx].id,
+                      app.getAppMetrics().map((p) => p.pid),
+                    ),
+                  });
+                } else {
+                  callback({
+                    video: sources[idx],
+                  });
+                }
               }
             },
           );
@@ -316,7 +320,10 @@ export function createMainWindow() {
   // mainWindow.webContents.openDevTools();
 
   // let i = 0;
-  // setInterval(() => setBadgeCount((++i % 30) + 1), 1000);
+  // setInterval(() => {
+  //   console.log(i);
+  //   setBadgeCount((++i % 30) + 1);
+  // }, 1000);
 }
 
 // Push world events to the window

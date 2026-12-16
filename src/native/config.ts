@@ -50,7 +50,7 @@ const schema = {
   } as JSONSchema.Object,
 };
 
-const store = new Store({
+const store = new Store<DesktopConfig>({
   schema,
   defaults: {
     firstLaunch: true,
@@ -67,7 +67,7 @@ const store = new Store({
       height: 0,
       isMaximised: false,
     },
-  } as DesktopConfig,
+  },
 });
 
 /**

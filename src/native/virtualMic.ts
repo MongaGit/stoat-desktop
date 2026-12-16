@@ -1,8 +1,6 @@
 // node-pipewire so instala no Linux (dependencia opcional); no Windows o
 // eslint nao acha o modulo, mas o import so roda em Wayland.
-// eslint-disable-next-line import/no-unresolved
-// node-pipewire e dependencia opcional, so instalada no Linux.
-// eslint-disable-next-line import/no-unresolved
+
 import type { PipewireNode } from "node-pipewire";
 
 import { app, ipcMain } from "electron";
@@ -24,10 +22,8 @@ export const isWayland =
 
 ipcMain.handle("getIsWayland", () => isWayland);
 
-// eslint-disable-next-line @typescript-eslint/no-empty-function
 let setupVirtualMic = async () => {};
 
-// eslint-disable-next-line @typescript-eslint/no-empty-function
 let teardownVirtualMic = async () => {};
 
 export async function startVirtualMic() {
@@ -56,7 +52,8 @@ export async function initVirtualMic() {
       destroyObject,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       //@ts-ignore This module may not be found on non-linux builds.
-    } = await import("node-pipewire"); //eslint-disable-line
+      // eslint-disable-next-line import/no-unresolved
+    } = await import("node-pipewire");
 
     const appName = app.getName();
     let pwThreadStarted = false;
