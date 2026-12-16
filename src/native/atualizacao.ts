@@ -9,7 +9,7 @@
  * Quem faz o trabalho pesado e o `electron-updater` (do electron-builder):
  *
  * - le o `latest.yml` / `latest-linux.yml` do release mais recente em
- *   github.com/PoBruno/stoat-for-desktop (feed em `resources/app-update.yml`,
+ *   github.com/MongaGit/stoat-desktop (feed em `resources/app-update.yml`,
  *   gravado no empacotamento: forge.config.ts no Windows, electron-builder no
  *   Linux);
  * - baixa so os blocos que mudaram (blockmap) e confere o sha512;
@@ -244,7 +244,7 @@ export async function procurarAtualizacao(manual = false) {
         title: "Atualização do Stoat",
         message: "Esta instalação não se atualiza sozinha.",
         detail:
-          "Baixe a versão nova em github.com/PoBruno/stoat-for-desktop/releases.",
+          "Baixe a versão nova em github.com/MongaGit/stoat-desktop/releases.",
       });
     }
     return;

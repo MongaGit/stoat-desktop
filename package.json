@@ -5,7 +5,7 @@
   "description": "Stoat desktop client.",
   "version": "1.10.0",
   "main": ".vite/build/main.js",
-  "repository": "PoBruno/stoat-for-desktop",
+  "repository": "MongaGit/stoat-desktop",
   "scripts": {
     "start": "electron-forge start -- --no-sandbox",
     "package": "electron-forge package",

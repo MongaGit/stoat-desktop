@@ -25,8 +25,8 @@ directories:
 # o build sempre roda com `--publish never`.
 publish:
   provider: github
-  owner: PoBruno
-  repo: stoat-for-desktop
+  owner: MongaGit
+  repo: stoat-desktop
   releaseType: release
 
 # O nome nao leva a versao de proposito: o app web aponta para

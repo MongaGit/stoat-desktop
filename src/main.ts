@@ -74,7 +74,7 @@ if (process.platform === "linux") {
 // ensure only one copy of the application can run
 const acquiredLock = app.requestSingleInstanceLock();
 
-// Auto-update: electron-updater lendo os releases de PoBruno/stoat-for-desktop
+// Auto-update: electron-updater lendo os releases de MongaGit/stoat-desktop
 // (src/native/atualizacao.ts). O antigo `update-electron-app` foi removido:
 // ele so serve ao Squirrel, e o instalador aqui e NSIS.
 

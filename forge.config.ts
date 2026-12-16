@@ -228,8 +228,8 @@ const config: ForgeConfig = {
           path.join(pasta, "resources", "app-update.yml"),
           [
             "provider: github",
-            "owner: PoBruno",
-            "repo: stoat-for-desktop",
+            "owner: MongaGit",
+            "repo: stoat-desktop",
             "releaseType: release",
             "updaterCacheDirName: stoat-updater",
             "",
